@@ -291,6 +291,7 @@ export function initSession({
         pc,
         isInputHealthy: () => !inputFailed && channel.readyState === 'open',
         sendInput: inputSender(channel, mouseChannel),
+        isInputBusy: () => channel.bufferedAmount > 0,
         sendRaw: (text) => {
           if (channel.readyState !== 'open') return false;
           channel.send(text);

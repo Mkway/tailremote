@@ -1,4 +1,5 @@
 #pragma once
+#include "input/Gamepad.h"
 #include "input/Stylus.h"
 #include <windows.h>
 #include <cstdint>
@@ -12,8 +13,10 @@ public:
     using PenSink = Stylus::PenSink;
 
     explicit Input(RECT bounds, InputSink sink = nullptr, void* sinkCtx = nullptr,
-                   PenSink penSink = nullptr, void* penSinkCtx = nullptr)
-        : bounds_(bounds), sink_(sink), sinkCtx_(sinkCtx), stylus_(penSink, penSinkCtx) {}
+                   PenSink penSink = nullptr, void* penSinkCtx = nullptr,
+                   GamepadBackend* gamepadBackend = nullptr)
+        : bounds_(bounds), sink_(sink), sinkCtx_(sinkCtx), stylus_(penSink, penSinkCtx),
+          gamepad_(gamepadBackend) {}
     RECT bounds() { std::lock_guard lock(mutex_); return bounds_; }
     void setBounds(RECT bounds);
     void setStylusTimeoutMs(DWORD timeoutMs) {
@@ -50,5 +53,6 @@ private:
     bool magnifySynthCtrl_ = false;
     double magnifyAccum_ = 0.0;
     Stylus stylus_;
+    Gamepad gamepad_;
 };
 }

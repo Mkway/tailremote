@@ -355,12 +355,16 @@ void Input::receiveBinary(const uint8_t* data, size_t len) {
     case 0x09:
         stylus_.handle(data, len, bounds_);
         break;
+    case 0x0A:
+        gamepad_.handle(data, len);
+        break;
     default:
         break;
     }
 }
 void Input::releaseLocked() {
     stylus_.release();
+    gamepad_.neutralize();
     for (unsigned w = 0; w < 4; ++w) {
         uint64_t bits = keys_[w];
         keys_[w] = 0;
@@ -386,5 +390,6 @@ void Input::close() {
     std::lock_guard lock(mutex_);
     closed_ = true;
     releaseLocked();
+    gamepad_.close();
 }
 }

@@ -6,6 +6,7 @@ const BIN_KEY_DOWN = 0x05;
 const BIN_KEY_UP = 0x06;
 const BIN_TEXT = 0x07;
 const BIN_MAGNIFY = 0x08;
+const BIN_GAMEPAD = 0x0a; // 0x09 is the stylus frame
 
 const BIN_CURSOR_EMBEDDED = 0x10;
 const BIN_CURSOR_SHAPE = 0x11;
@@ -489,6 +490,20 @@ export function inputSender(channel, mouseChannel) {
     }
     cancelSettle();
   }
+  function sendGamepad(event) {
+    const buf = new ArrayBuffer(16);
+    const view = new DataView(buf);
+    view.setUint8(0, BIN_GAMEPAD);
+    view.setUint8(2, event.connected ? 1 : 0);
+    view.setUint16(4, event.buttons, true);
+    view.setUint8(6, event.leftTrigger);
+    view.setUint8(7, event.rightTrigger);
+    view.setInt16(8, event.leftX, true);
+    view.setInt16(10, event.leftY, true);
+    view.setInt16(12, event.rightX, true);
+    view.setInt16(14, event.rightY, true);
+    channel.send(buf);
+  }
   const sender = (event) => {
     if (channel.readyState === 'open') activeSender = sender;
     if (event.type === 'pointer' && event.action === 'move') {
@@ -512,7 +527,9 @@ export function inputSender(channel, mouseChannel) {
       return true;
     }
     if (channel.readyState !== 'open') return false;
-    if (event.type === 'wheel') {
+    if (event.type === 'gamepad') {
+      sendGamepad(event);
+    } else if (event.type === 'wheel') {
       flushMoveReliable();
       if (
         pendingWheel &&

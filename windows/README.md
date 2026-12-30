@@ -2,6 +2,17 @@
 
 Install via the single-file `TailRemote-windows-x64-setup.exe` installer (or extract the portable `.zip` and run `TailRemote.exe` in the signed-in desktop session). Install Tailscale, connect it to the tailnet and enable HTTPS (or switch to LAN / VPN mode). The native Win32 panel uses the Windows system libraries. The tray menu opens the panel or quits the host. Use the HTTPS address shown in the panel on another tailnet device.
 
+## Game controller (experimental)
+
+A controller connected to the viewing device appears on the Windows host as a wired Xbox 360 pad. This needs the [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases) driver on the host, installed separately. ViGEmBus is no longer maintained by its author.
+
+1. Install ViGEmBus on the host, then start TailRemote.
+2. Open the viewer over HTTPS on another device and connect the controller to that device.
+3. Press any button, so the browser reveals the controller.
+4. Check the result on the host with `joy.cpl`.
+
+Only the first controller with the browser's standard mapping is forwarded. Rumble is not supported yet. Nothing is forwarded when the viewer runs on the host itself.
+
 ## Command-line build
 
 Use PowerShell, CMake 3.24+, Visual Studio 2022 C++ Build Tools with the target architecture and a recent Windows 10/11 SDK. The IDE is optional. The build script verifies downloaded SDKs and headers and writes intermediate files under LocalAppData/TailRemoteBuild.
